@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ADIDAS | Inteligencia de Mercado Bogotá</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* Tipografías oficiales de Adidas */
+        @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Roboto:wght@300;400;700&display=swap');
+        
+        :root {
+            --adi-black: #000000;
+            --adi-white: #ffffff;
+            --adi-gray: #eceef0;
+            --adi-accent: #767677;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--adi-white);
+            color: var(--adi-black);
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Oswald', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.01em;
+            font-weight: 700;
+        }
+
+        .italic-header { font-style: italic; }
+
+        /* Botones de Navegación Negros - Alto Contraste */
+        .nav-btn {
+            background: var(--adi-black);
+            color: var(--adi-white);
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 12px 18px;
+            transition: all 0.2s;
+            cursor: pointer;
+            border: 1px solid var(--adi-black);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+        }
+        .nav-btn:hover {
+            background: #333;
+        }
+        .nav-active {
+            background: var(--adi-white) !important;
+            color: var(--adi-black) !important;
+            border: 1px solid var(--adi-black) !important;
+        }
+
+        /* Hero Section con Camiseta de Colombia */
+        .hero-colombia {
+            position: relative;
+            background-image: linear-gradient(to right, rgba(255,255,255,0.95) 20%, rgba(255,255,255,0.1) 100%), url('https://images.unsplash.com/photo-1574629810360-7efbbe195018?q=80&w=1600&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            min-height: 600px;
+            display: flex;
+            align-items: center;
+            padding: 0 60px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .btn-adi-main {
+            display: inline-flex;
+            align-items: center;
+            background: var(--adi-black);
+            color: var(--adi-white);
+            padding: 16px 32px;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 14px;
+            transition: 0.2s;
+            border: 1px solid var(--adi-black);
+            text-decoration: none !important;
+        }
+        .btn-adi-main:hover {
+            background: transparent;
+            color: var(--adi-black);
+        }
+
+        .product-tile {
+            background: var(--adi-gray);
+            transition: all 0.3s;
+            border: 1px solid transparent;
+            position: relative;
+        }
+        .product-tile:hover {
+            border: 1px solid #000;
+            background: #fff;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.08);
+        }
+
+        /* Mockup de Celular para Estrategias */
+        .mobile-shell {
+            width: 270px;
+            height: 520px;
+            background: #000;
+            border: 10px solid #111;
+            border-radius: 40px;
+            margin: 0 auto;
+            position: relative;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        /* KPI Cards con Fondo */
+        .kpi-card {
+            position: relative;
+            padding: 50px 30px;
+            text-align: center;
+            transition: 0.3s;
+            cursor: pointer;
+            overflow: hidden;
+            border: 1px solid #eee;
+            background-size: cover;
+            background-position: center;
+            color: white;
+        }
+        
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.7);
+            transition: background 0.3s;
+            z-index: 1;
+        }
+        
+        .kpi-card:hover::before {
+            background: rgba(0,0,0,0.5);
+        }
+
+        .kpi-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .comp-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 1px;
+            opacity: 0.6;
+        }
+
+        .diff-tag {
+            font-size: 12px;
+            font-weight: 700;
+            color: #00ffcc;
+        }
+
+        .hidden { display: none; }
+        .animate-fade { animation: fadeIn 0.5s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .badge-adi {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: #000;
+            color: #fff;
+            padding: 4px 10px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            z-index: 10;
+        }
+
+        .chart-container {
+            background: #fff;
+            border: 1px solid #eee;
+            padding: 40px;
+            position: relative;
+        }
+
+        .chart-controls {
+            display: inline-flex;
+            border: 1px solid #000;
+            padding: 2px;
+            background: #fff;
+        }
+        .chart-btn {
+            padding: 8px 16px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+        .chart-btn-active { background: #000 !important; color: #fff !important; }
+
+        .scroll-menu { overflow-x: auto; scrollbar-width: none; }
+        .scroll-menu::-webkit-scrollbar { display: none; }
+
+        .social-link {
+            transition: opacity 0.2s;
+            color: black;
+        }
+        .social-link:hover {
+            opacity: 0.6;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Header Corporativo -->
+    <header class="bg-white border-b border-gray-100 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 h-24 flex flex-col md:flex-row justify-between items-center py-4 md:py-0">
+            <div class="flex items-center space-x-8 mb-4 md:mb-0">
+                <!-- Logo Adidas -->
+                <svg viewBox="0 0 50 35" width="50" height="35" fill="black">
+                    <path d="M12.42 24.31L4.85 11.23 0 14.04l7.57 13.08h4.85zm12.95 0L14.73 6.02l-4.85 2.8 10.64 18.29h4.85zm13.1 0L24.58.26l-4.85 2.8 13.89 24.05h4.85z"/>
+                </svg>
+                
+                <nav class="flex scroll-menu space-x-1 bg-gray-100 p-1 rounded-sm">
+                    <button onclick="switchTab('contexto')" id="tab-contexto" class="nav-btn nav-active">Resumen Bogotá</button>
+                    <button onclick="switchTab('elasticidad')" id="tab-elasticidad" class="nav-btn">Elasticidad</button>
+                    <button onclick="switchTab('estrategia')" id="tab-estrategia" class="nav-btn">Estrategia App</button>
+                    <button onclick="switchTab('productos')" id="tab-productos" class="nav-btn">Lanzamientos</button>
+                </nav>
+            </div>
+            <div class="flex items-center space-x-6 text-[11px] font-bold uppercase tracking-widest text-gray-400">
+                Intelligence Division <span class="text-black">|</span> 2026
+                <i class="fas fa-search text-black text-lg ml-4 cursor-pointer"></i>
+            </div>
+        </div>
+    </header>
+
+    <main class="pb-24">
+        
+        <!-- SECCIÓN 1: CONTEXTO -->
+        <section id="contexto" class="animate-fade">
+            <div class="hero-colombia">
+                <div class="max-w-2xl">
+                    <h2 class="text-8xl font-bold leading-[0.9] tracking-tighter uppercase italic">BOGOTÁ <br>INSIGHTS.</h2>
+                    <p class="text-gray-700 text-xl mt-6 leading-relaxed font-light">Reporte estratégico oficial 2026. Comparativa de crecimiento interanual y análisis del despliegue táctico.</p>
+                    <div class="mt-10">
+                        <a href="https://www.adidas.co/camiseta-visitante-seleccion-colombia-26/JL6974.html" target="_blank" class="btn-adi-main">
+                            COMPRAR CAMISETA COLOMBIA <i class="fas fa-external-link-alt ml-3"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="max-w-7xl mx-auto px-6 mt-20 space-y-24">
+                <!-- KPIs con Fondo y Comparativa Q4 vs Q1 -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-0 border border-gray-100">
+                    
+                    <!-- PIB KPI -->
+                    <a href="https://www.dane.gov.co/index.php/estadisticas-por-tema/cuentas-nacionales/cuentas-satelite/cuenta-satelite-del-deporte-de-bogota-csdb" 
+                       target="_blank" class="kpi-card no-underline group" style="background-image: url('https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?q=80&w=1000&auto=format&fit=crop');">
+                        <div class="kpi-content">
+                            <span class="text-xs font-bold uppercase tracking-widest block mb-6">PIB Local Bogotá (DANE)</span>
+                            <div class="flex justify-around items-end">
+                                <div>
+                                    <span class="comp-label">Q4 2025</span>
+                                    <h4 class="text-2xl font-bold opacity-60 italic">1.15%</h4>
+                                </div>
+                                <div class="px-4">
+                                    <span class="comp-label text-white opacity-100">Q1 2026</span>
+                                    <h3 class="text-6xl font-bold"><span class="counter" data-target="1.22">0</span>%</h3>
+                                </div>
+                            </div>
+                            <span class="diff-tag block mt-6">+0.07 pts</span>
+                        </div>
+                    </a>
+                    
+                    <!-- CONFORT KPI -->
+                    <div onclick="openModal('fenalco')" class="kpi-card group" style="background-image: url('https://images.unsplash.com/photo-1511191988488-81441601ff43?q=80&w=1000&auto=format&fit=crop');">
+                        <div class="kpi-content">
+                            <span class="text-xs font-bold uppercase tracking-widest block mb-6">Ventas Categoría Confort</span>
+                            <div class="flex justify-around items-end">
+                                <div>
+                                    <span class="comp-label">Q4 2025</span>
+                                    <h4 class="text-2xl font-bold opacity-60 italic">15%</h4>
+                                </div>
+                                <div class="px-4">
+                                    <span class="comp-label text-white opacity-100">Q1 2026</span>
+                                    <h3 class="text-6xl font-bold">+<span class="counter" data-target="20">0</span>%</h3>
+                                </div>
+                            </div>
+                            <span class="diff-tag block mt-6">+5.0% Growth</span>
+                        </div>
+                    </div>
+
+                    <!-- GROWTH KPI -->
+                    <div class="kpi-card" style="background-image: url('https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?q=80&w=1000&auto=format&fit=crop');">
+                        <div class="kpi-content">
+                            <span class="text-xs font-bold uppercase tracking-widest block mb-6">Crecimiento Sectorial</span>
+                            <div class="flex justify-around items-end">
+                                <div>
+                                    <span class="comp-label">Q4 2025</span>
+                                    <h4 class="text-2xl font-bold opacity-60 italic">7.2%</h4>
+                                </div>
+                                <div class="px-4">
+                                    <span class="comp-label text-white opacity-100">Q1 2026</span>
+                                    <h3 class="text-6xl font-bold">+<span class="counter" data-target="8.9">0</span>%</h3>
+                                </div>
+                            </div>
+                            <span class="diff-tag block mt-6">+1.7 pts vs Prev</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gráfico con DIFERENCIADOR Y LÍNEA DE CRECIMIENTO -->
+                <div class="space-y-10">
+                    <div class="flex flex-col md:flex-row justify-between items-end gap-6">
+                        <div class="border-l-8 border-black pl-6">
+                            <h3 class="text-4xl font-bold uppercase italic leading-none">DOMINIO DE MERCADO</h3>
+                            <p class="text-xs text-gray-500 mt-2 uppercase tracking-widest font-bold">Liderazgo Adidas vs Principales Competidores</p>
+                        </div>
+                        <div class="chart-controls">
+                            <button id="btn-q4" onclick="updateChart('q4')" class="chart-btn">Q4 2025</button>
+                            <button id="btn-q1" onclick="updateChart('q1')" class="chart-btn chart-btn-active">Q1 2026</button>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <div class="h-96 w-full">
+                            <canvas id="marketChart"></canvas>
+                        </div>
+                        <div class="mt-8 flex justify-center space-x-10 text-[10px] font-bold uppercase tracking-tighter">
+                            <div class="flex items-center"><span class="w-3 h-3 bg-black mr-2"></span> Adidas (Líder)</div>
+                            <div class="flex items-center"><span class="w-3 h-3 bg-[#eceef0] border border-gray-300 mr-2"></span> Competencia</div>
+                            <div class="flex items-center"><span class="w-4 border-t-2 border-dashed border-gray-400 mr-2"></span> Tendencia Crecimiento</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 2: ELASTICIDAD -->
+        <section id="elasticidad" class="hidden max-w-7xl mx-auto px-6 pt-12 animate-fade">
+            <div class="border-2 border-black p-12">
+                <h2 class="text-5xl font-bold mb-10 italic">Cálculo de Elasticidad</h2>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-16">
+                    <div class="space-y-10">
+                        <div>
+                            <label class="text-[11px] font-bold text-gray-400 uppercase block mb-4 tracking-widest">Segmento de Calzado</label>
+                            <select id="sim-product" class="w-full border-b-2 border-black p-4 text-sm font-bold focus:outline-none appearance-none cursor-pointer" onchange="runSim()">
+                                <option value="-1.8">Essentials (Samba / Gazelle - Elástica)</option>
+                                <option value="-1.2">Performance (Running - Media)</option>
+                                <option value="-0.4">HYPE (Jersey Colombia - Inelástica)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-[11px] font-bold text-gray-400 uppercase block mb-4 tracking-widest">Ajuste de Precio (%)</label>
+                            <input type="range" id="sim-price" min="-30" max="30" value="0" class="w-full h-1 bg-gray-200 appearance-none cursor-pointer accent-black" oninput="runSim()">
+                            <div id="price-label" class="text-8xl font-bold mt-6 text-black text-center">0%</div>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div class="bg-gray-50 p-12 text-center border-t-8 border-black">
+                            <span class="text-[11px] text-gray-400 uppercase font-bold block mb-4">Δ Ventas (Volumen)</span>
+                            <div id="res-demand" class="text-7xl font-bold">0.0%</div>
+                        </div>
+                        <div class="bg-gray-50 p-12 text-center border-t-8 border-black">
+                            <span class="text-[11px] text-gray-400 uppercase font-bold block mb-4">Δ Ingresos Proyectados</span>
+                            <div id="res-revenue" class="text-7xl font-bold text-black">0.0%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 3: ESTRATEGIA (CON MOCKUPS) -->
+        <section id="estrategia" class="hidden max-w-7xl mx-auto px-6 pt-12 animate-fade">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-0 border border-gray-200">
+                <div onclick="openModal('tactic1')" class="p-12 border-r border-gray-200 hover:bg-gray-50 transition-all cursor-pointer group text-center">
+                    <h3 class="text-4xl font-bold mb-6 italic leading-tight uppercase">01<br>DYNAMIC <br>PRICING</h3>
+                    <p class="text-gray-500 text-sm leading-relaxed mb-10">Estrategia de descuentos flash por geocerca en puntos críticos de movilidad bogotana.</p>
+                    <button class="nav-btn w-full">SIMULAR INTERFAZ APP <i class="fas fa-mobile-alt ml-2"></i></button>
+                </div>
+                <div onclick="openModal('tactic2')" class="p-12 border-r border-gray-200 hover:bg-gray-50 transition-all cursor-pointer group text-center">
+                    <h3 class="text-4xl font-bold mb-6 italic leading-tight uppercase">02<br>DROPS <br>EXCLUSIVE</h3>
+                    <p class="text-gray-500 text-sm leading-relaxed mb-10">Manejo de escasez programada mediante filas virtuales en la App.</p>
+                    <button class="nav-btn w-full">SIMULAR INTERFAZ APP <i class="fas fa-mobile-alt ml-2"></i></button>
+                </div>
+                <div onclick="openModal('tactic3')" class="p-12 hover:bg-gray-50 transition-all cursor-pointer group text-center">
+                    <h3 class="text-4xl font-bold mb-6 italic leading-tight uppercase">03<br>IDRD <br>SYNC GPS</h3>
+                    <p class="text-gray-500 text-sm leading-relaxed mb-10">Conexión con la Ciclovía dominical para canje de puntos por kits de running.</p>
+                    <button class="nav-btn w-full">SIMULAR INTERFAZ APP <i class="fas fa-mobile-alt ml-2"></i></button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 4: CATÁLOGO -->
+        <section id="productos" class="hidden max-w-7xl mx-auto px-6 pt-12 animate-fade">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+                
+                <!-- COLOMBIA -->
+                <div class="product-tile group">
+                    <div class="badge-adi">NUEVA SELECCIÓN</div>
+                    <div class="overflow-hidden aspect-square bg-white">
+                        <img src="https://images.unsplash.com/photo-1574629810360-7efbbe195018?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" alt="Camiseta Colombia">
+                    </div>
+                    <div class="p-8 space-y-4">
+                        <div class="flex justify-between items-start">
+                            <h4 class="text-xl font-bold italic">JERSEY COLOMBIA 24</h4>
+                            <span class="font-bold">$349.950</span>
+                        </div>
+                        <p class="text-[11px] text-gray-500 font-bold uppercase">Inelástico / EPD -0.4</p>
+                        <a href="https://www.adidas.co/camiseta-visitante-seleccion-colombia-26/JL6974.html" target="_blank" class="nav-btn w-full">IR A LA TIENDA</a>
+                    </div>
+                </div>
+
+                <!-- SAMBA -->
+                <div class="product-tile group">
+                    <div class="badge-adi" style="background:#ff3333; color:#fff; border-color:#ff3333;">TOP VENTAS BOGOTÁ</div>
+                    <div class="overflow-hidden aspect-square bg-white">
+                        <img src="https://images.unsplash.com/photo-1695663736735-43033621f8a7?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" alt="Adidas Samba OG">
+                    </div>
+                    <div class="p-8 space-y-4">
+                        <div class="flex justify-between items-start">
+                            <h4 class="text-xl font-bold italic">SAMBA OG BLACK</h4>
+                            <span class="font-bold">$449.950</span>
+                        </div>
+                        <p class="text-[11px] text-red-600 font-bold uppercase">Elástico / EPD -1.8</p>
+                        <button class="nav-btn w-full">DETALLES</button>
+                    </div>
+                </div>
+
+                <!-- ULTRABOOST -->
+                <div class="product-tile group">
+                    <div class="badge-adi" style="background:#000; color:#fff;">PERFORMANCE</div>
+                    <div class="overflow-hidden aspect-square bg-white">
+                        <img src="https://images.unsplash.com/photo-1616150638538-ffb0679a3fc4?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" alt="Adidas Ultraboost">
+                    </div>
+                    <div class="p-8 space-y-4">
+                        <div class="flex justify-between items-start">
+                            <h4 class="text-xl font-bold italic">ULTRABOOST LIGHT</h4>
+                            <span class="font-bold">$899.950</span>
+                        </div>
+                        <p class="text-[11px] text-gray-500 font-bold uppercase">Medio / EPD -1.2</p>
+                        <button class="nav-btn w-full">DETALLES</button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL PARA INFORMES Y SIMULADORES -->
+    <div id="modal-wrapper" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 bg-black/95 backdrop-blur-sm">
+        <div id="modal-container" class="bg-white p-12 max-w-2xl w-full relative animate-fade max-h-[90vh] overflow-y-auto border border-gray-200">
+            <!-- Inyectado por JS -->
+        </div>
+    </div>
+
+    <footer class="bg-white border-t border-gray-100 py-24 text-center">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex justify-center space-x-12 mb-12 text-2xl text-black">
+                <a href="https://www.instagram.com/adidasco/" target="_blank" class="social-link"><i class="fab fa-instagram"></i></a>
+                <a href="https://www.facebook.com/adidasCO/" target="_blank" class="social-link"><i class="fab fa-facebook-f"></i></a>
+                <a href="https://twitter.com/adidasco" target="_blank" class="social-link"><i class="fab fa-twitter"></i></a>
+            </div>
+            <p class="text-[11px] font-bold tracking-[0.5em] text-gray-300 uppercase">© 2026 ADIDAS BOGOTÁ INTELLIGENCE UNIT</p>
+        </div>
+    </footer>
+
+    <script>
+        const modalsData = {
+            fenalco: `
+                <button onclick="closeModal()" class="absolute top-6 right-6 text-2xl hover:text-gray-400"><i class="fas fa-times"></i></button>
+                <h3 class="text-5xl font-bold mb-4 italic uppercase tracking-tighter">Bitácora Fenalco <br><span class="text-[#00ffcc]">+20%</span></h3>
+                <p class="text-[11px] text-gray-400 uppercase font-bold tracking-widest mb-10">Reporte Seccional Bogotá Q1-2026</p>
+                <div class="text-left text-lg text-gray-600 leading-relaxed space-y-6 mb-12">
+                    <p>El incremento del 20% en ventas de calzado "Confort" se debe a la normalización del **Athleisure** en entornos laborales híbridos de la capital.</p>
+                    <p>Adidas domina esta transición en zonas corporativas clave como Chapinero y la Calle 100.</p>
+                </div>
+                <div class="flex items-end justify-center space-x-12 h-40 border-b border-gray-100 pb-2">
+                    <div class="w-16 bg-gray-100 h-16 relative"><span class="absolute -top-6 left-0 w-full text-[9px] font-bold text-gray-400 uppercase text-center">Formal</span></div>
+                    <div class="w-16 bg-black h-40 relative shadow-xl"><span class="absolute -top-6 left-0 w-full text-[9px] font-bold text-white uppercase text-center">Adidas</span></div>
+                </div>
+            `,
+            tactic1: `
+                <button onclick="closeModal()" class="absolute top-6 right-6 text-2xl hover:text-gray-400"><i class="fas fa-times"></i></button>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                    <div class="mobile-shell bg-gray-900">
+                        <div class="p-6 pt-16">
+                            <div class="bg-white p-5 shadow-2xl">
+                                <div class="flex justify-between items-center mb-3"><span class="text-[10px] font-bold uppercase text-black">adidas App</span><span class="text-[9px] text-gray-400">AHORA</span></div>
+                                <h4 class="text-sm font-bold text-black mb-1 italic uppercase">⚡ ¡EVITA EL TRANCÓN!</h4>
+                                <p class="text-[11px] text-gray-600 leading-tight">Te detectamos cerca a la 100. Disfruta un **15% OFF** en la línea Essentials por los próximos 20 min.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-left space-y-6">
+                        <h3 class="text-4xl font-bold uppercase italic">Dynamic Flash UI</h3>
+                        <p class="text-gray-600 leading-relaxed">Simulación de compra por impulso. Aprovechamos la alta elasticidad (-1.8) en horas valle para detonar volumen masivo en Bogotá.</p>
+                        <div class="nav-btn" style="background:#000; color:#fff;">ALGORITMO BOGOTÁ ACTIVO</div>
+                    </div>
+                </div>
+            `,
+            tactic2: `
+                <button onclick="closeModal()" class="absolute top-6 right-6 text-2xl hover:text-gray-400"><i class="fas fa-times"></i></button>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                    <div class="mobile-shell bg-black flex flex-col justify-center items-center p-8 text-center">
+                        <i class="fas fa-lock text-5xl text-[#00ffcc] mb-8"></i>
+                        <h4 class="text-white font-bold text-2xl mb-2 italic">HYPEROOM</h4>
+                        <p class="text-[#00ffcc] text-[11px] font-bold uppercase mb-12 tracking-widest">Jersey Selección Colombia</p>
+                        <div class="text-5xl font-bold text-white tracking-widest mb-4">08 : 14 : 59</div>
+                        <p class="text-gray-500 text-[10px] uppercase tracking-widest font-bold">ACCESO ANTICIPADO adiclub</p>
+                    </div>
+                    <div class="text-left space-y-6">
+                        <h3 class="text-4xl font-bold uppercase italic">Drop Scarcity UI</h3>
+                        <p class="text-gray-600 leading-relaxed">Generación de urgencia para productos inelásticos. La escasez asegura el margen premium ante el fan bogotano.</p>
+                        <div class="nav-btn" style="background:#000; color:#fff;">HYPE MANAGEMENT ACTIVE</div>
+                    </div>
+                </div>
+            `,
+            tactic3: `
+                <button onclick="closeModal()" class="absolute top-6 right-6 text-2xl hover:text-gray-400"><i class="fas fa-times"></i></button>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                    <div class="mobile-shell" style="background: radial-gradient(circle, #222, #000);">
+                        <div class="p-6 pt-48">
+                            <div class="bg-white p-6 shadow-2xl text-center">
+                                <i class="fas fa-map-marker-alt text-black mb-4 text-2xl"></i>
+                                <h4 class="text-sm font-bold text-black mb-2 uppercase text-center">Ciclovía Run Pack</h4>
+                                <p class="text-[11px] text-gray-500 mb-6 leading-tight">Retira tu kit de hidratación en Unicentro. Estás a solo 400m.</p>
+                                <button class="nav-btn w-full">VER MAPA GPS</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-left space-y-6">
+                        <h3 class="text-4xl font-bold uppercase italic">IDRD Geofence UI</h3>
+                        <p class="text-gray-600 leading-relaxed">Conversión de la Ciclovía bogotana en tráfico físico directo mediante geolocalización in-app.</p>
+                        <div class="nav-btn" style="background:#000; color:#fff;">GPS SYNC ACTIVE</div>
+                    </div>
+                </div>
+            `
+        };
+
+        function switchTab(id) {
+            ['contexto', 'elasticidad', 'estrategia', 'productos'].forEach(t => {
+                const sec = document.getElementById(t);
+                const btn = document.getElementById('tab-' + t);
+                if(sec) sec.classList.add('hidden');
+                if(btn) btn.classList.remove('nav-active');
+            });
+            const targetSec = document.getElementById(id);
+            if(targetSec) targetSec.classList.remove('hidden');
+            document.getElementById('tab-' + id).classList.add('nav-active');
+            if(id === 'contexto') initCounters();
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+
+        function initCounters() {
+            document.querySelectorAll('.counter').forEach(c => {
+                const target = parseFloat(c.getAttribute('data-target'));
+                let current = 0;
+                const timer = setInterval(() => {
+                    current += target / 60;
+                    if (current >= target) {
+                        c.innerText = target.toFixed(target % 1 === 0 ? 0 : 2);
+                        clearInterval(timer);
+                    } else {
+                        c.innerText = current.toFixed(target % 1 === 0 ? 0 : 2);
+                    }
+                }, 16);
+            });
+        }
+
+        let marketChart;
+        const marketData = { 
+            q4: [26, 26, 17, 13, 11, 7], 
+            q1: [28, 25, 18, 12, 10, 7],
+            trend: [26, 25, 17.5, 12.5, 10.5, 7] 
+        };
+        
+        function renderChart() {
+            const ctx = document.getElementById('marketChart');
+            if(!ctx) return;
+            marketChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['ADIDAS', 'NIKE', 'SKECHERS', 'PUMA', 'A. CALLE', 'U. ARMOUR'],
+                    datasets: [
+                        {
+                            type: 'line',
+                            label: 'Crecimiento Estratégico',
+                            data: marketData.trend,
+                            borderColor: '#888',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            pointBackgroundColor: '#000',
+                            pointRadius: 4,
+                            fill: false,
+                            tension: 0.4,
+                            order: 1
+                        },
+                        {
+                            type: 'bar',
+                            label: 'Market Share',
+                            data: marketData.q1,
+                            backgroundColor: (context) => {
+                                const index = context.dataIndex;
+                                return index === 0 ? '#000' : '#eceef0';
+                            },
+                            hoverBackgroundColor: (context) => {
+                                const index = context.dataIndex;
+                                return index === 0 ? '#333' : '#d1d4d6';
+                            },
+                            barThickness: 60,
+                            order: 2
+                        }
+                    ]
+                },
+                options: { 
+                    responsive: true, maintainAspectRatio: false, 
+                    scales: { 
+                        y: { display: true, grid: { color: '#f5f5f5' }, ticks: { font: { size: 10 } } }, 
+                        x: { grid: { display: false }, ticks: { color: '#000', font: { size: 10, weight: '700' } } } 
+                    }, 
+                    plugins: { 
+                        legend: { display: false },
+                        tooltip: { backgroundColor: '#000', titleFont: { family: 'Oswald' } }
+                    } 
+                }
+            });
+        }
+
+        function updateChart(q) {
+            if (!marketChart) return;
+            marketChart.data.datasets[1].data = marketData[q];
+            marketChart.data.datasets[0].data = marketData[q].map(v => v + (Math.random() * 0.5));
+            marketChart.update();
+            
+            document.getElementById('btn-q4').classList.toggle('chart-btn-active', q === 'q4');
+            document.getElementById('btn-q1').classList.toggle('chart-btn-active', q === 'q1');
+        }
+
+        function runSim() {
+            const p = parseFloat(document.getElementById('sim-price').value);
+            const e = parseFloat(document.getElementById('sim-product').value);
+            const d = e * p;
+            const r = (((1 + p/100) * (1 + d/100)) - 1) * 100;
+            document.getElementById('price-label').innerText = (p > 0 ? '+' : '') + p + '%';
+            document.getElementById('res-demand').innerText = d.toFixed(1) + '%';
+            document.getElementById('res-revenue').innerText = r.toFixed(1) + '%';
+            document.getElementById('res-demand').style.color = d >= 0 ? '#000' : '#ff3333';
+            document.getElementById('res-revenue').style.color = r >= 0 ? '#000' : '#ff3333';
+        }
+
+        function openModal(id) {
+            document.getElementById('modal-container').innerHTML = modalsData[id];
+            document.getElementById('modal-wrapper').classList.remove('hidden');
+            document.getElementById('modal-wrapper').classList.add('flex');
+        }
+        function closeModal() { document.getElementById('modal-wrapper').classList.replace('flex', 'hidden'); }
+
+        window.onload = () => { 
+            initCounters(); 
+            renderChart(); 
+            runSim(); 
+        };
+    </script>
+</body>
+</html>
